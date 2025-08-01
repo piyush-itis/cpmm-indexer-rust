@@ -45,19 +45,19 @@ fn main() {
     println!("🔍 Fetching initial real pool state from blockchain...");
     match watcher.get_real_pool_state(WSOL_USDC_POOL) {
         Ok(initial_state) => {
-            println!("✅ Real pool state fetched!");
+            println!("Real pool state fetched!");
             RaydiumParser::display_pool_state(&initial_state);
             
             // Store initial state in database
             if let Err(e) = db.update_pool_state(&initial_state) {
-                eprintln!("❌ Failed to store initial pool state: {:?}", e);
+                eprintln!("Failed to store initial pool state: {:?}", e);
             } else {
                 println!("💾 Initial pool state stored in database");
             }
         },
         Err(e) => {
-            eprintln!("❌ Failed to fetch initial pool state: {:?}", e);
-            println!("⚠️  Continuing with monitoring...");
+            eprintln!("Failed to fetch initial pool state: {:?}", e);
+            println!("Continuing with monitoring...");
         }
     }
 
@@ -70,10 +70,10 @@ fn main() {
         }
     };
 
-    println!("🎯 Raydium CPMM Indexer Started!");
-    println!("📊 Monitoring WSOL-USDC pool: {}", WSOL_USDC_POOL);
-    println!("💾 Real-time state maintained in SQLite database");
-    println!("🔄 Waiting for pool state changes...\n");
+    println!("Raydium CPMM Indexer Started!");
+    println!("Monitoring WSOL-USDC pool: {}", WSOL_USDC_POOL);
+    println!("Real-time state maintained in SQLite database");
+    println!("Waiting for pool state changes...\n");
 
     // Main event loop
     for response in receiver {
@@ -81,9 +81,9 @@ fn main() {
             if log.contains(WSOL_USDC_POOL) {
                 // Try to extract operation from log first
                 if let Some(operation) = RaydiumParser::extract_operation_from_log(&log, &response.value.signature) {
-                    println!("🔍 Pool state change detected!");
-                    println!("📝 Transaction: {}", response.value.signature);
-                    println!("📋 Log: {}", log);
+                    println!("Pool state change detected!");
+                    println!("Transaction: {}", response.value.signature);
+                    println!("Log: {}", log);
                     
                     // Fetch and analyze transaction details
                     if let Ok(tx_data) = watcher.get_transaction(&response.value.signature) {
@@ -96,33 +96,33 @@ fn main() {
                             RaydiumParser::display_operation(&detailed_operation);
                             
                             // Fetch REAL pool state from blockchain after transaction
-                            println!("🔄 Fetching updated real pool state...");
+                            println!("Fetching updated real pool state...");
                             match watcher.get_real_pool_state(WSOL_USDC_POOL) {
                                 Ok(updated_pool_state) => {
-                                    println!("✅ Real-time pool state updated!");
+                                    println!("Real-time pool state updated!");
                                     RaydiumParser::display_pool_state(&updated_pool_state);
                                     
                                     // Update pool state in database
                                     if let Err(e) = db.update_pool_state(&updated_pool_state) {
-                                        eprintln!("❌ Failed to update pool state in database: {:?}", e);
+                                        eprintln!("Failed to update pool state in database: {:?}", e);
                                     } else {
                                         println!("💾 Real pool state updated in database");
                                     }
                                 },
                                 Err(e) => {
-                                    eprintln!("❌ Failed to fetch updated pool state: {:?}", e);
+                                    eprintln!("Failed to fetch updated pool state: {:?}", e);
                                 }
                             }
                             
                             // Store operation in database
                             if let Err(e) = store_operation_in_db(&db, &detailed_operation, WSOL_USDC_POOL) {
-                                eprintln!("❌ Failed to store operation in database: {:?}", e);
+                                eprintln!("Failed to store operation in database: {:?}", e);
                             } else {
-                                println!("💾 Operation stored in database");
+                                println!("Operation stored in database");
                             }
                         }
                     } else {
-                        eprintln!("❌ Failed to fetch transaction data");
+                        eprintln!("Failed to fetch transaction data");
                     }
                     
                     println!("{}", "─".repeat(80));
@@ -133,7 +133,7 @@ fn main() {
 }
 
 fn test_database_functionality(db: &Database, pool_address: &str) -> rusqlite::Result<()> {
-    println!("🧪 Testing database functionality...");
+    println!("Testing database functionality...");
     
     // Test 1: Insert a sample pool state
     let sample_pool_state = PoolState::new(
@@ -144,16 +144,16 @@ fn test_database_functionality(db: &Database, pool_address: &str) -> rusqlite::R
     );
     
     db.update_pool_state(&sample_pool_state)?;
-    println!("✅ Pool state inserted successfully");
+    println!("Pool state inserted successfully");
     
     // Test 2: Retrieve the pool state
     if let Some(retrieved_state) = db.get_pool_state(pool_address)? {
-        println!("✅ Pool state retrieved successfully");
-        println!("  💰 Price: ${:.2}", retrieved_state.wsol_usdc_price);
-        println!("  🔸 WSOL Liquidity: {:.2}", retrieved_state.total_wsol_liquidity);
-        println!("  💵 USDC Liquidity: ${:.2}", retrieved_state.total_usdc_liquidity);
+        println!("Pool state retrieved successfully");
+        println!("Price: ${:.2}", retrieved_state.wsol_usdc_price);
+        println!("WSOL Liquidity: {:.2}", retrieved_state.total_wsol_liquidity);
+        println!("USDC Liquidity: ${:.2}", retrieved_state.total_usdc_liquidity);
     } else {
-        println!("❌ Failed to retrieve pool state");
+        println!("Failed to retrieve pool state");
     }
     
     // Test 3: Insert a sample operation
@@ -168,17 +168,17 @@ fn test_database_functionality(db: &Database, pool_address: &str) -> rusqlite::R
     .with_metadata(Some(0.001), Some(200000));
     
     db.insert_pool_operation(&sample_operation)?;
-    println!("✅ Sample operation inserted successfully");
+    println!("Sample operation inserted successfully");
     
     // Test 4: Retrieve recent operations
     let recent_operations = db.get_recent_operations(pool_address, 10)?;
-    println!("✅ Retrieved {} recent operations", recent_operations.len());
+    println!("Retrieved {} recent operations", recent_operations.len());
     
     // Test 5: Get operations by type
     let swap_operations = db.get_operations_by_type(pool_address, "Swap")?;
-    println!("✅ Retrieved {} swap operations", swap_operations.len());
+    println!("Retrieved {} swap operations", swap_operations.len());
     
-    println!("🎉 Database functionality test completed successfully!");
+    println!("Database functionality test completed successfully!");
     Ok(())
 }
 
